@@ -92,15 +92,38 @@ chmod +x build.sh
 iOS-билд можно получить на облачном macOS-раннере **GitHub Actions** — это
 единственный способ собрать приложение без физического Mac.
 
-1. Запушьте репозиторий на GitHub.
-2. Workflow [`.github/workflows/build-ios.yml`](../.github/workflows/build-ios.yml)
-   уже добавлен. Запустите его: **Actions → Build iOS → Run workflow**.
-3. По завершении скачайте артефакт **`InstaSave-iOS`** со архивами:
-   * `InstaSave-simulator.app.zip` — запускаемый `.app` для симулятора iOS.
-   * `InstaSave-device-unsigned.app.zip` — `.app` под устройство **без подписи**.
+### Шаг 1. Создайте пустой репозиторий на GitHub
+
+На [github.com/new](https://github.com/new) создайте репозиторий (например,
+`InstaSave`). **Не** добавляйте README/.gitignore/LICENSE — они уже есть локально.
+
+### Шаг 2. Запушьте код
+
+Локальный репозиторий уже инициализирован (ветка `main`, первый коммит сделан).
+Выполните (замените `USER` на ваш логин GitHub):
+
+```bash
+git remote add origin https://github.com/USER/InstaSave.git
+git push -u origin main
+```
+
+> Файл [`.gitignore`](../.gitignore) уже исключает крупные артефакты
+> (`target/`, `dist-linux/`, sidecar-бинарники), поэтому репозиторий лёгкий.
+
+### Шаг 3. Запустите сборку
+
+* Откройте вкладку **Actions** → выберите workflow **Build iOS** → **Run workflow**.
+* Сборка также запускается автоматически при пуше изменений в `ui-ios/**`.
+
+### Шаг 4. Скачайте артефакт
+
+По завершении сборки откройте её в **Actions** и внизу скачайте артефакт
+**`InstaSave-iOS`**, содержащий:
+* `InstaSave-simulator.app.zip` — запускаемый `.app` для симулятора iOS.
+* `InstaSave-device-unsigned.app.zip` — `.app` под устройство **без подписи**.
 
 > Установка на реальный iPhone/iPad требует подписи Apple Developer
-> (сертификат + provisioning profile). Для этого добавьте в workflow секреты
+> (сертификат + provisioning profile). Для этого добавьте в репозиторий секреты
 > (`BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `PROVISIONING_PROFILE_BASE64`)
 > и шаг импорта сертификата, либо собирайте локально на Mac с `./build.sh device`.
 
