@@ -1,0 +1,34 @@
+[package]
+name = "instasave-core"
+version = "0.1.0"
+edition = "2021"
+description = "Ядро InstaSave: парсинг публичных видео Instagram без авторизации и cookies"
+license = "MIT"
+
+[lib]
+name = "instasave_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+# CLI для Windows / отладки
+[[bin]]
+name = "instasave-cli"
+path = "src/bin/instasave-cli.rs"
+
+[dependencies]
+# HTTP без OpenSSL (важно для Windows/Android) + поддержка SOCKS-прокси
+reqwest = { version = "0.12", default-features = false, features = [
+    "rustls-tls", "json", "stream", "socks", "gzip", "brotli",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "fs", "time", "sync"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+regex = "1"
+url = "2"
+rand = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

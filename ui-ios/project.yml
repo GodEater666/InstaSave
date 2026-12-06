@@ -1,0 +1,50 @@
+# Спецификация проекта Xcode для iOS-приложения InstaSave.
+#
+# Генерируется в .xcodeproj утилитой XcodeGen:
+#   brew install xcodegen
+#   cd ui-ios && xcodegen generate
+#
+# После генерации открыть InstaSave.xcodeproj в Xcode и запустить на симуляторе
+# или устройстве. Подробности — в docs/build-ios.md.
+
+name: InstaSave
+
+options:
+  bundleIdPrefix: com.instasave
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    # Укажите вашу команду разработчика (Apple Developer Team ID),
+    # чтобы собирать на физическом устройстве. Для симулятора можно оставить пустым.
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  InstaSave:
+    type: application
+    platform: iOS
+    sources:
+      - path: InstaSave
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.instasave.app
+        PRODUCT_NAME: InstaSave
+        INFOPLIST_FILE: InstaSave/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    # Явно генерируем shared-схему, чтобы `xcodebuild -scheme InstaSave`
+    # работал в CI без открытия Xcode.
+    scheme:
+      testTargets: []
+      gatherCoverageData: false

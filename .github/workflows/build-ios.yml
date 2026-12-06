@@ -1,0 +1,85 @@
+name: Build iOS
+
+# Сборка iOS-приложения на облачном macOS-раннере GitHub Actions.
+# Позволяет получить билд без собственного Mac.
+#
+# Запуск: вкладка Actions → Build iOS → Run workflow.
+# Артефакты: InstaSave-simulator (запускаемый .app для симулятора)
+#            и InstaSave-device-unsigned (.app для устройства без подписи).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "ui-ios/**"
+      - ".github/workflows/build-ios.yml"
+  pull_request:
+    paths:
+      - "ui-ios/**"
+      - ".github/workflows/build-ios.yml"
+
+jobs:
+  build:
+    name: Build InstaSave (iOS)
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: ui-ios
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Показать версии инструментов
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: Установить XcodeGen
+        run: brew install xcodegen
+
+      - name: Сгенерировать Xcode-проект
+        run: xcodegen generate
+
+      - name: Сборка под симулятор
+        run: |
+          xcodebuild \
+            -project InstaSave.xcodeproj \
+            -scheme InstaSave \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Сборка под устройство (без подписи)
+        run: |
+          xcodebuild \
+            -project InstaSave.xcodeproj \
+            -scheme InstaSave \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Упаковать артефакты
+        run: |
+          mkdir -p ../dist-ios
+          cp -R build/Build/Products/Release-iphonesimulator/InstaSave.app ../dist-ios/InstaSave-simulator.app
+          cp -R build/Build/Products/Release-iphoneos/InstaSave.app ../dist-ios/InstaSave-device-unsigned.app
+          cd ../dist-ios
+          zip -r InstaSave-simulator.app.zip InstaSave-simulator.app
+          zip -r InstaSave-device-unsigned.app.zip InstaSave-device-unsigned.app
+
+      - name: Загрузить артефакты
+        uses: actions/upload-artifact@v4
+        with:
+          name: InstaSave-iOS
+          path: dist-ios/*.zip
+          if-no-files-found: error
+          retention-days: 30
