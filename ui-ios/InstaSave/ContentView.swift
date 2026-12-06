@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+@MainActor
 struct ContentView: View {
     @StateObject private var viewModel = DownloadViewModel()
     @FocusState private var urlFieldFocused: Bool
@@ -65,7 +66,7 @@ struct ContentView: View {
             .focused($urlFieldFocused)
             .submitLabel(.done)
             .padding(12)
-            .background(Color(.secondarySystemBackground))
+            .background(Color(uiColor: .secondarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
     }

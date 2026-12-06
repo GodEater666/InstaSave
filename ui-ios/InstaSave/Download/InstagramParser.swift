@@ -240,9 +240,10 @@ final class InstagramParser {
             "(?is)<meta[^>]+property=[\"']\(prop)[\"'][^>]+content=[\"']([^\"']+)[\"']",
             "(?is)<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']\(prop)[\"']",
         ]
+        let fullRange = NSRange(location: 0, length: html.utf16.count)
         for pattern in patterns {
             guard let re = try? NSRegularExpression(pattern: pattern),
-                  let match = re.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+                  let match = re.firstMatch(in: html, range: fullRange),
                   match.numberOfRanges > 1,
                   let range = Range(match.range(at: 1), in: html) else {
                 continue
@@ -439,7 +440,7 @@ final class InstagramParser {
     // MARK: - Утилиты
 
     private static func shortcode(from url: String, regex: NSRegularExpression) -> String? {
-        let range = NSRange(url.startIndex..., in: url)
+        let range = NSRange(location: 0, length: url.utf16.count)
         guard let match = regex.firstMatch(in: url, range: range),
               match.numberOfRanges > 1,
               let r = Range(match.range(at: 1), in: url) else {

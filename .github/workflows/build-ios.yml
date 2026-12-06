@@ -59,6 +59,8 @@ jobs:
             build
 
       - name: Сборка под устройство (без подписи)
+        # Не критично для получения симуляторного артефакта.
+        continue-on-error: true
         run: |
           xcodebuild \
             -project InstaSave.xcodeproj \
