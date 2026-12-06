@@ -14,6 +14,10 @@
 //    * ui-android/.../parser/InstagramParser.kt
 //    * core/src/parser/instagram.rs
 //
+//  ВНИМАНИЕ: HTML-сущности в строковых литералах записаны через
+//  Unicode-escape `\u{26}` (это символ `&`), чтобы их содержимое не было
+//  случайно декодировано инструментами при редактировании файла.
+//
 
 import Foundation
 
@@ -222,17 +226,17 @@ final class InstagramParser {
     }
 
     /// Полностью раскодировать URL из вложенного JSON: убирает `\/`,
-    /// `\u0026`, `\u003D` (в т.ч. многократно) и `&`.
+    /// `\u0026`, `\u003D` (в т.ч. многократно) и HTML-сущность амперсанда.
     private func normalizeUrl(_ input: String?) -> String? {
         guard var v = input else { return nil }
         for _ in 0..<3 {
             v = v
                 .replacingOccurrences(of: "\\/", with: "/")
-                .replacingOccurrences(of: "\\u0026", with: "&")
+                .replacingOccurrences(of: "\\u0026", with: "\u{26}")
                 .replacingOccurrences(of: "\\u003D", with: "=")
                 .replacingOccurrences(of: "\\u003d", with: "=")
         }
-        return v.replacingOccurrences(of: "&", with: "&")
+        return v.replacingOccurrences(of: "\u{26}amp;", with: "\u{26}")
     }
 
     private func ogMeta(_ html: String, _ prop: String) -> String? {
@@ -360,13 +364,14 @@ final class InstagramParser {
 
     // MARK: - Unescape
 
+    /// Раскодировать HTML-сущности (амперсанд записан как `\u{26}`).
     private func htmlUnescape(_ s: String) -> String {
-        s.replacingOccurrences(of: "&", with: "&")
-            .replacingOccurrences(of: """, with: "\"")
-            .replacingOccurrences(of: "&#039;", with: "'")
-            .replacingOccurrences(of: "'", with: "'")
-            .replacingOccurrences(of: "<", with: "<")
-            .replacingOccurrences(of: ">", with: ">")
+        s.replacingOccurrences(of: "\u{26}amp;", with: "\u{26}")
+            .replacingOccurrences(of: "\u{26}quot;", with: "\"")
+            .replacingOccurrences(of: "\u{26}#039;", with: "'")
+            .replacingOccurrences(of: "\u{26}apos;", with: "'")
+            .replacingOccurrences(of: "\u{26}lt;", with: "<")
+            .replacingOccurrences(of: "\u{26}gt;", with: ">")
     }
 
     private func jsonUnescape(_ s: String) -> String {
