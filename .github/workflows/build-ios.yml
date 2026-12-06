@@ -22,7 +22,11 @@ on:
 jobs:
   build:
     name: Build InstaSave (iOS)
-    runs-on: macos-14
+    # macos-latest указывает на текущий поддерживаемый образ (сейчас macos-15).
+    # Устаревшие образы (например, macos-14) GitHub периодически выводит из
+    # эксплуатации — тогда появляется ошибка "configuration ... is not supported".
+    # При необходимости замените на конкретный актуальный: macos-15, macos-26.
+    runs-on: macos-latest
     defaults:
       run:
         working-directory: ui-ios
